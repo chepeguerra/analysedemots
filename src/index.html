@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mots Étrangers</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="logo.png" alt="Logo">
+  <div>
+    <h1>Mots Étrangers</h1>
+    <p>Repérez les mots non français d'un livre et copiez-les avec leur prononciation.</p>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side" id="side">
+    <h2>Réglages</h2>
+
+    <section>
+      <h3>Langues à repérer</h3>
+      <div class="chips" id="langBox"></div>
+    </section>
+
+    <section>
+      <label class="check"><input type="checkbox" id="first" checked><span>Première occurrence seulement<small>Chaque mot une seule fois, à la page où il apparaît d'abord.</small></span></label>
+      <label class="check"><input type="checkbox" id="unk" checked><span>Garder les mots de langue inconnue<small>Noms propres inclus ; la langue est déduite du livre.</small></span></label>
+      <label class="check"><input type="checkbox" id="angl"><span>Signaler aussi les anglicismes admis<small>parking, leasing… (graphie anglaise).</small></span></label>
+    </section>
+
+    <section>
+      <label class="field">Langue supposée des mots sans indice
+        <select id="defl">
+          <option value="auto" selected>Auto : langue dominante du livre</option>
+          <option value="">Aucune (laisser vide)</option>
+        </select>
+      </label>
+      <label class="field">ä / ö sans autre indice
+        <select id="amb"><option value="sv" selected>Suédois</option><option value="de">Allemand</option></select>
+      </label>
+    </section>
+
+    <section>
+      <div class="two">
+        <label class="field">Décalage de page<input type="number" id="offset" value="0"></label>
+        <label class="field">Texte brut : signes / page<input type="number" id="chunk" value="2000" min="200"></label>
+      </div>
+      <small class="hint">Page imprimée = page du fichier + décalage.</small>
+    </section>
+
+    <section>
+      <label class="field">Mots à ignorer<textarea id="ignore" rows="4" placeholder="un mot par ligne, ou séparés par des espaces" spellcheck="false"></textarea></label>
+      <small class="hint">Mémorisé d'une session à l'autre.</small>
+    </section>
+
+    <section>
+      <button class="ghost" id="btnDict" type="button">Ajouter des mots français…</button>
+      <small class="hint" id="dictInfo">Chargement du dictionnaire…</small>
+    </section>
+  </aside>
+
+  <main class="main">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choisir ou déposer un fichier">
+      <div class="drop-icon">⇪</div>
+      <div class="drop-text">
+        <strong id="dropTitle">Déposez un livre ici</strong>
+        <span id="dropSub">PDF, Word (.docx), texte, Markdown ou HTML — ou cliquez pour parcourir</span>
+      </div>
+      <div class="progress" id="progress" hidden><div class="pbar" id="bar"></div></div>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="stats" id="stats">Aucun fichier chargé</div>
+        <input type="search" id="filter" placeholder="Filtrer…" aria-label="Filtrer la liste" autocomplete="off">
+      </div>
+      <div class="table-wrap">
+        <table id="table">
+          <thead><tr><th class="c-page">Page</th><th>Mot</th><th class="c-lang">Langue</th><th>Prononciation</th><th class="c-act"></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty">La liste apparaîtra ici.<br><small>Cliquez sur une prononciation ou un mot pour la corriger.</small></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="actions">
+  <div class="bar-info" id="barInfo">0 ligne</div>
+  <button class="secondary" id="btnSave" type="button" disabled>Enregistrer .txt</button>
+  <button class="primary" id="btnCopy" type="button" disabled>Copier la liste</button>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
